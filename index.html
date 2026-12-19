@@ -124,6 +124,13 @@
                 </div>
                 <button
                   type="button"
+                  id="btn-open-missions"
+                  class="retro-btn retro-btn-secondary start-sticker-btn start-mission-btn pixel-font"
+                >
+                  미션 모아보기
+                </button>
+                <button
+                  type="button"
                   id="btn-open-comics"
                   class="retro-btn retro-btn-secondary start-sticker-btn start-comic-btn pixel-font"
                 >
@@ -422,6 +429,41 @@
                   aria-label="만화 편 고르기"
                 ></div>
                 <div id="comics-viewer" class="comics-viewer"></div>
+              </div>
+            </div>
+          </section>
+          <!-- ==================== 6. 미션 모아보기 화면 (진행·배지에 영향 없음) ==================== -->
+          <section
+            id="screen-missions"
+            class="screen"
+            aria-label="미션 모아보기 화면"
+          >
+            <div class="retro-window missions-window">
+              <div id="missions-titlebar" class="window-titlebar titlebar-sky">
+                <span id="missions-window-title" class="window-title pixel-font">
+                  missions.exe — 미션 모아보기
+                </span>
+                <span class="window-controls">
+                  <button
+                    type="button"
+                    id="btn-missions-close"
+                    class="win-box win-box-btn"
+                    title="시작 화면으로 돌아가기"
+                    aria-label="시작 화면으로 돌아가기"
+                  >
+                    ×
+                  </button>
+                </span>
+              </div>
+
+              <div class="window-body missions-body">
+                <div
+                  id="missions-selector"
+                  class="comics-selector"
+                  role="tablist"
+                  aria-label="미션 고르기"
+                ></div>
+                <div id="missions-viewer" class="missions-viewer"></div>
               </div>
             </div>
           </section>

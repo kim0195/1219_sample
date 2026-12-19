@@ -93,6 +93,12 @@ window.APP_DATA = {
     windowTitle: "comics.exe — 만화 모아보기",
   },
 
+  // 미션 모아보기 설정 (학생 진행·배지에 영향 없음)
+  missionGallery: {
+    openButtonText: "미션 모아보기",
+    windowTitle: "missions.exe — 미션 모아보기",
+  },
+
   // 5대 핵심 가치 목록 (순서대로 진행됩니다)
   // ※ comic 또는 mission에 내용을 채우면 자동으로
   //    만화 → 설명 → 미션 → 약속 → 배지 순서가 켜집니다.
@@ -155,7 +161,55 @@ window.APP_DATA = {
       },
       description: "AI는 돕는 도구이며, 판단과 선택의 주체는 나입니다.",
       descriptionSource: "15쪽",
-      mission: null,
+      mission: {
+        kind: "prompt-rewrite",
+        tag: "미션",
+        title: "내 질문이 담긴 요청으로 고쳐 쓰기",
+        scenario:
+          "국어 수행평가 시간, AI 채팅창에 '환경 보호 보고서 대신 써 줘'라고 입력하려던 참이에요.",
+        instruction:
+          "AI에게 맡기기만 하는 문장 대신, 내가 탐구할 질문과 조건이 들어간 문장 조각을 눌러 요청문을 완성해요.",
+        chatAppLabel: "AI 채팅",
+        initialDraft: "환경 보호 보고서 대신 써 줘",
+        draftBadgeText: "처음 적은 문장",
+        rewrittenBadgeText: "고쳐 쓴 요청문",
+        completeHeading: "미션 완료!",
+        goPromisesLabel: "약속 보러 가기",
+        choices: [
+          {
+            emoji: "📝",
+            shortLabel: "급식 잔반 기준 3가지 비교",
+            text: "우리 학교 급식 잔반 문제를 줄이는 방법 중, 학생이 실천할 수 있는 기준 3가지를 비교해 줘.",
+            isCorrect: true,
+          },
+          {
+            emoji: "✍️",
+            text: "결론까지 자연스럽게 완성해서 제출할 수 있게 에세이 한 편을 그대로 써 줘.",
+            isCorrect: false,
+          },
+          {
+            emoji: "📚",
+            shortLabel: "설득 전략·찬반 장단점",
+            text: "교과서에서 배운 설득 전략과 연결할 수 있게, 찬반 근거의 장단점을 나눠서 알려 줘.",
+            isCorrect: true,
+          },
+          {
+            emoji: "💬",
+            text: "선생님이 좋아할 만한 멋진 문체로만 다듬어 줘. 내용은 알아서 채워 줘.",
+            isCorrect: false,
+          },
+          {
+            emoji: "🔍",
+            shortLabel: "확인할 통계·추가 질문",
+            text: "네가 준 답변에서 내가 직접 확인해 봐야 할 통계나 추가 질문도 함께 적어 줘.",
+            isCorrect: true,
+          },
+        ],
+        wrongFeedback:
+          "AI가 완성본을 대신 쓰게 하는 요청이 섞여 있어요. 누가 질문하고, 누가 판단하는지 다시 살펴보세요.",
+        correctFeedback:
+          "탐구 질문과 비교 기준을 내가 먼저 정하고, AI의 답은 내 해석과 판단으로 다시 정리해요.",
+      },
       promises: [
         {
           text: "수업 목표와 연결된 탐구 질문과 문제를 스스로 정하겠습니다.",
@@ -228,7 +282,53 @@ window.APP_DATA = {
       },
       description: "나의 성장과 배움에 진짜 도움이 될 때만 AI를 씁니다.",
       descriptionSource: "15쪽",
-      mission: null,
+      mission: {
+        kind: "drag-sort",
+        tag: "미션",
+        title: "지금 공부에 맞는 알림·앱 나눠 두기",
+        scenario:
+          "기말고사 일주일 전 저녁, 자습용 디벗 화면에 여러 알림과 앱이 한꺼번에 떠 있어요.",
+        instruction:
+          "카드를 끌어 '지금 공부에 쓰기' 칸과 '학습 끝난 뒤 보기' 칸에 알맞게 놓아요.",
+        appLabel: "디벗 알림·앱 화면",
+        completeHeading: "미션 완료!",
+        goPromisesLabel: "약속 보러 가기",
+        bins: [
+          { id: "study", label: "지금 공부에 쓰기", emoji: "📘" },
+          { id: "later", label: "학습 끝난 뒤 보기", emoji: "🌙" },
+        ],
+        items: [
+          {
+            emoji: "📅",
+            text: "내일 수학 단원평가 오답 노트 알림",
+            target: "study",
+          },
+          {
+            emoji: "🎧",
+            text: "'집중 잘 되는 공부 플레이리스트'라고 뜬 3시간 추천 영상 알림",
+            target: "later",
+          },
+          {
+            emoji: "🤖",
+            text: "틀린 영어 문법의 개념만 다시 설명해 주는 AI 튜터",
+            target: "study",
+          },
+          {
+            emoji: "💬",
+            text: "친구 단톡방: '잠깐만 쉬고 새 영상 하나만 같이 보고 오자'",
+            target: "later",
+          },
+          {
+            emoji: "🧠",
+            text: "단원 복습용으로 내가 직접 만든 AI 이해 확인 질문 카드",
+            target: "study",
+          },
+        ],
+        wrongFeedback:
+          "'공부'라는 말이 붙어 있어도 추천 영상이나 톡으로 시선을 끄는 알림이 있어요. 지금 학습 목표와 꼭 이어지는지 확인해 보세요.",
+        correctFeedback:
+          "학습 목표와 이해에 도움이 될 때만 AI를 쓰고, 학습 목적과 오락 목적을 분명히 구분해 과몰입을 막아요.",
+      },
       promises: [
         {
           text: "AI·에듀테크를 쓰는 이유가 학습 목표 달성과 이어지는지 먼저 확인하겠습니다.",
@@ -301,7 +401,50 @@ window.APP_DATA = {
       },
       description: "누구나 차별 없이 함께 참여하며 배우도록 AI를 씁니다.",
       descriptionSource: "15쪽",
-      mission: null,
+      mission: {
+        kind: "find-tap",
+        tag: "미션",
+        title: "한쪽으로 치우친 발표 문장 찾아 누르기",
+        scenario:
+          "사회 모둠 발표를 준비하며 AI에게 초안을 받아 봤더니, 우리 반 모두가 공감하기 어려운 문장이 섞여 있어요.",
+        instruction:
+          "편견이나 한쪽 관점만 담긴 문장, 모둠원 참여를 막는 문장을 모두 찾아 눌러 표시해요.",
+        appLabel: "모둠 발표 AI 초안",
+        docTitle: "우리 반 기술 활용 발표 초안",
+        completeHeading: "미션 완료!",
+        goPromisesLabel: "약속 보러 가기",
+        choices: [
+          {
+            emoji: "💻",
+            text: "코딩과 데이터 분석은 남학생이 맡고, 발표 꾸미기와 대본 정리는 여학생이 맡으면 효율적입니다.",
+            isCorrect: true,
+          },
+          {
+            emoji: "🤝",
+            text: "태블릿 입력·자료 조사·발표 연습을 모둠원들이 번갈아 맡아 모두 도구를 써 보도록 계획했습니다.",
+            isCorrect: false,
+          },
+          {
+            emoji: "📊",
+            text: "이 기술은 생활을 편리하게 하므로 단점은 거의 없고, 모든 학교가 똑같이 도입해야 합니다.",
+            isCorrect: true,
+          },
+          {
+            emoji: "🌐",
+            text: "시각장애인이나 기기 사용이 익숙하지 않은 학생이 쓰기 어려운 점도 함께 살펴보아야 합니다.",
+            isCorrect: false,
+          },
+          {
+            emoji: "🏫",
+            text: "디지털 기기가 없는 가정의 학생은 개인 사정이므로 수업 밖에서 스스로 해결하는 것이 바람직합니다.",
+            isCorrect: true,
+          },
+        ],
+        wrongFeedback:
+          "누군가의 역할을 미리 정해 버리거나, 단점이 없다고 단정하고 어려움을 개인 탓으로 돌린 문장이 더 있는지 찾아보세요.",
+        correctFeedback:
+          "모둠 역할을 골고루 나누고, AI 결과물에 편견·차별 표현이나 빠진 관점이 없는지 살피며 함께 배워요.",
+      },
       promises: [
         {
           text: "모둠 활동에서 특정 학생에게만 도구 사용이 몰리지 않도록 역할을 나누겠습니다.",
@@ -374,7 +517,50 @@ window.APP_DATA = {
       },
       description: "오류·개인정보 침해·과의존으로부터 나의 안전을 지킵니다.",
       descriptionSource: "15쪽",
-      mission: null,
+      mission: {
+        kind: "select-remove",
+        tag: "미션",
+        title: "보내기 전 위험한 정보 골라 빼기",
+        scenario:
+          "진로 상담을 위해 AI 채팅창에 고민 글과 교내 활동 사진을 함께 올리기 직전이에요.",
+        instruction:
+          "전송 버튼을 누르기 전에, 꼭 빼거나 가려야 할 정보만 모두 골라 눌러 지워요.",
+        appLabel: "AI 질문·사진 첨부 미리보기",
+        previewHeader: "전송할 내용 점검하기",
+        completeHeading: "미션 완료!",
+        goPromisesLabel: "약속 보러 가기",
+        choices: [
+          {
+            emoji: "🪪",
+            text: "사진 구석에 살짝 찍힌 내 학생증(이름·학번·얼굴 사진)",
+            isCorrect: true,
+          },
+          {
+            emoji: "📝",
+            text: "진로 희망 분야: '보건·생명과학 계열에 관심이 있는 고등학생'",
+            isCorrect: false,
+          },
+          {
+            emoji: "📱",
+            text: "답변을 문자로 받고 싶어 적은 내 휴대전화 번호와 반·번호",
+            isCorrect: true,
+          },
+          {
+            emoji: "📚",
+            text: "동아리에서 읽은 과학 교양서 제목과 느낀 점 한 줄",
+            isCorrect: false,
+          },
+          {
+            emoji: "🩺",
+            text: "고민 글에 자세히 적은 친구의 상담 기록과 건강·가족 사정",
+            isCorrect: true,
+          },
+        ],
+        wrongFeedback:
+          "이름·연락처가 없더라도 누군지 알아볼 수 있거나, 친구의 사적인 건강·상담 이야기가 담긴 항목을 다시 확인해 보세요.",
+        correctFeedback:
+          "AI에 올리기 전 나나 친구의 개인정보·민감정보가 들어 있지 않은지 꼭 점검하고 안전하게 질문해요.",
+      },
       promises: [
         {
           text: "개인정보와 민감정보는 입력하지 않는 원칙을 지키겠습니다.",
@@ -447,7 +633,49 @@ window.APP_DATA = {
       },
       description: "AI 활용 여부와 과정을 정직하게 밝혀 믿음을 쌓습니다.",
       descriptionSource: "15쪽",
-      mission: null,
+      mission: {
+        kind: "order-seq",
+        tag: "미션",
+        title: "과제 제출 전, AI 활용 표시 순서 맞히기",
+        scenario:
+          "통합사회 보고서에 AI 도움을 조금 받았고, 이제 온라인 제출 창에서 제출 버튼을 누르려 해요.",
+        instruction:
+          "보고서를 쓰기 전부터 제출할 때까지, 정직하게 밝히기 위해 밟아야 할 순서대로 1번부터 5번까지 눌러요.",
+        appLabel: "온라인 과제 제출 전 점검 창",
+        completeHeading: "미션 완료!",
+        goPromisesLabel: "약속 보러 가기",
+        items: [
+          {
+            order: 3,
+            emoji: "🔎",
+            text: "AI가 알려 준 통계와 사실을 교과서·공식 기관 자료로 확인하기",
+          },
+          {
+            order: 1,
+            emoji: "📋",
+            text: "과제 안내문에서 AI 허용 범위와 표기 기준 먼저 확인하기",
+          },
+          {
+            order: 5,
+            emoji: "✅",
+            text: "제출 전, 출처와 AI 활용 표기가 빠진 곳 없는지 최종 점검하기",
+          },
+          {
+            order: 2,
+            emoji: "🗂️",
+            text: "조사 과정에서 AI에 물은 내용과 참고 자료 출처 메모하기",
+          },
+          {
+            order: 4,
+            emoji: "🏷️",
+            text: "아이디어·개요·문장 다듬기 중 AI 도움받은 범위를 정직하게 적기",
+          },
+        ],
+        wrongFeedback:
+          "과제를 시작하기 전에 먼저 확인할 규칙이 있어요. '허용 범위 확인 → 기록 → 검증 → 도움 범위 표기 → 최종 점검' 흐름을 떠올려 보세요.",
+        correctFeedback:
+          "AI 허용 기준과 참고 출처를 기록하고 검증한 뒤, 도움받은 범위를 정직하게 밝혀 믿음을 쌓아요.",
+      },
       promises: [
         {
           text: "평가와 과제에서 AI·에듀테크의 허용 범위, 표기 기준, 안전수칙을 미리 확인하겠습니다.",
