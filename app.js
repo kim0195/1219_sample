@@ -60,6 +60,7 @@
     btnOpenStickers: $("btn-open-stickers"),
     btnOpenComics: $("btn-open-comics"),
     btnOpenMissions: $("btn-open-missions"),
+    btnOpenCertPreview: $("btn-open-cert-preview"),
 
     screenStep: $("screen-step"),
     stepTitlebar: $("step-titlebar"),
@@ -265,8 +266,8 @@
     steps.push("description");
     if (
       val.mission &&
-      Array.isArray(val.mission.choices) &&
-      val.mission.choices.length > 0
+      ((Array.isArray(val.mission.choices) && val.mission.choices.length > 0) ||
+        (Array.isArray(val.mission.items) && val.mission.items.length > 0))
     ) {
       steps.push("mission");
     }
@@ -312,6 +313,10 @@
       stopComicPlayback();
       comicSoundToggleHandler = null;
     }
+    if (screenName !== "certificate" && isCertPreview) {
+      exitCertPreview();
+    }
+
     state.currentScreen = screenName;
     document.body.classList.toggle("is-start", screenName === "start");
     dom.screenStart.classList.toggle("active", screenName === "start");
@@ -331,9 +336,14 @@
     }
 
     if (screenName === "certificate") {
-      renderCertificate();
+      renderCertificate(isCertPreview);
       requestAnimationFrame(() => {
-        resizeSignatureCanvas(true);
+        if (isCertPreview) {
+          resizeSignatureCanvas(false);
+          drawSampleSignature();
+        } else {
+          resizeSignatureCanvas(true);
+        }
       });
     } else if (screenName === "stickers") {
       renderStickersScreen();
@@ -428,6 +438,10 @@
     if (dom.btnOpenMissions) {
       dom.btnOpenMissions.textContent =
         (DATA.missionGallery && DATA.missionGallery.openButtonText) || "미션 모아보기";
+    }
+    if (dom.btnOpenCertPreview) {
+      dom.btnOpenCertPreview.textContent =
+        (DATA.certificate && DATA.certificate.previewButtonText) || "인증서 예시보기";
     }
 
     if (DATA.backgroundImage) {
@@ -2086,10 +2100,125 @@
     goAfterValue();
   }
 
-  // ---------- 3. 다짐서 화면 렌더링 ----------
-  function renderCertificate() {
-    dom.certWindowTitle.textContent =
-      DATA.certificate.windowTitle || "certificate.exe — 합격 다짐서";
+  // ---------- 3. 다짐서 화면 렌더링 (예시보기 지원 · 진행 무영향) ----------
+  let isCertPreview = false;
+  let certPreviewBackup = null;
+
+  function drawSampleSignature() {
+    const rect = dom.signCanvas.getBoundingClientRect();
+    const w = rect.width || dom.signCanvas.width;
+    const h = rect.height || dom.signCanvas.height;
+    if (!w || !h) return;
+
+    signCtx.clearRect(0, 0, w, h);
+    signCtx.save();
+    signCtx.strokeStyle = "#1E1C70";
+    signCtx.lineWidth = 3;
+    signCtx.lineCap = "round";
+    signCtx.lineJoin = "round";
+    signCtx.globalAlpha = 0.72;
+
+    // 예시용 손글씨 느낌의 곡선 서명 (실제 서명 상태는 변경하지 않음)
+    const cx = w * 0.5;
+    const cy = h * 0.56;
+    signCtx.beginPath();
+    signCtx.moveTo(cx - w * 0.24, cy + h * 0.08);
+    signCtx.bezierCurveTo(
+      cx - w * 0.19,
+      cy - h * 0.34,
+      cx - w * 0.09,
+      cy - h * 0.24,
+      cx - w * 0.08,
+      cy + h * 0.06
+    );
+    signCtx.bezierCurveTo(
+      cx - w * 0.07,
+      cy + h * 0.24,
+      cx - w * 0.01,
+      cy - h * 0.2,
+      cx + w * 0.05,
+      cy - h * 0.04
+    );
+    signCtx.bezierCurveTo(
+      cx + w * 0.1,
+      cy + h * 0.1,
+      cx + w * 0.17,
+      cy - h * 0.18,
+      cx + w * 0.25,
+      cy - h * 0.08
+    );
+    signCtx.stroke();
+
+    signCtx.beginPath();
+    signCtx.moveTo(cx - w * 0.18, cy + h * 0.2);
+    signCtx.quadraticCurveTo(cx + w * 0.04, cy + h * 0.12, cx + w * 0.24, cy + h * 0.16);
+    signCtx.stroke();
+    signCtx.restore();
+
+    dom.signPlaceholder.classList.add("hidden");
+  }
+
+  function enterCertPreview() {
+    if (!isCertPreview) {
+      let canvasBackup = null;
+      if (state.hasSignature && dom.signCanvas.width > 0 && dom.signCanvas.height > 0) {
+        canvasBackup = document.createElement("canvas");
+        canvasBackup.width = dom.signCanvas.width;
+        canvasBackup.height = dom.signCanvas.height;
+        canvasBackup.getContext("2d").drawImage(dom.signCanvas, 0, 0);
+      }
+      certPreviewBackup = {
+        name: dom.certNameInput.value,
+        hasSignature: state.hasSignature,
+        canvasBackup,
+      };
+    }
+    isCertPreview = true;
+    showScreen("certificate");
+  }
+
+  function exitCertPreview() {
+    if (!isCertPreview) return;
+    isCertPreview = false;
+    dom.screenCertificate.classList.remove("is-preview");
+    dom.certNameInput.readOnly = false;
+    dom.btnClearSign.disabled = false;
+    dom.btnDownloadPng.disabled = false;
+
+    if (certPreviewBackup) {
+      dom.certNameInput.value = certPreviewBackup.name;
+      state.hasSignature = certPreviewBackup.hasSignature;
+      const rect = dom.signCanvas.getBoundingClientRect();
+      signCtx.clearRect(
+        0,
+        0,
+        rect.width || dom.signCanvas.width,
+        rect.height || dom.signCanvas.height
+      );
+      if (certPreviewBackup.canvasBackup) {
+        signCtx.drawImage(
+          certPreviewBackup.canvasBackup,
+          0,
+          0,
+          rect.width || dom.signCanvas.width,
+          rect.height || dom.signCanvas.height
+        );
+        dom.signPlaceholder.classList.add("hidden");
+      } else {
+        dom.signPlaceholder.classList.remove("hidden");
+      }
+      certPreviewBackup = null;
+    } else {
+      dom.certNameInput.value = "";
+      clearSignature();
+    }
+  }
+
+  function renderCertificate(previewMode = false) {
+    dom.screenCertificate.classList.toggle("is-preview", previewMode);
+    dom.certWindowTitle.textContent = previewMode
+      ? DATA.certificate.previewWindowTitle || "certificate.exe — 합격 다짐서 (예시)"
+      : DATA.certificate.windowTitle || "certificate.exe — 합격 다짐서";
     dom.certSchoolName.textContent = DATA.schoolName;
     dom.certHeading.textContent = DATA.certificate.heading || `${DATA.ruleTitle} 합격 다짐서`;
     dom.certDate.textContent = getTodayText();
@@ -2099,8 +2228,21 @@
     dom.certNameInput.placeholder =
       DATA.certificate.namePlaceholder || "이름을 입력하세요";
     dom.certSignLabel.textContent = DATA.certificate.signLabel || "서명";
-    dom.certFeedback.textContent = "";
-    dom.certFeedback.classList.remove("is-error");
+
+    dom.certNameInput.readOnly = previewMode;
+    dom.btnClearSign.disabled = previewMode;
+    dom.btnDownloadPng.disabled = previewMode;
+
+    if (previewMode) {
+      dom.certNameInput.value = DATA.certificate.previewSampleName || "예시 학생";
+      dom.certFeedback.textContent =
+        DATA.certificate.previewNotice ||
+        "예시 화면입니다. 다섯 가치를 모두 마친 뒤 내 이름과 서명으로 다짐서를 만들 수 있어요.";
+      dom.certFeedback.classList.remove("is-error");
+    } else {
+      dom.certFeedback.textContent = "";
+      dom.certFeedback.classList.remove("is-error");
+    }
 
     renderEmblemInto(dom.certEmblemSlot);
 
@@ -2116,7 +2258,7 @@
       const headTitle = document.createElement("span");
       headTitle.textContent = `${val.order}. ${val.name}`;
       const headCheck = document.createElement("span");
-      headCheck.textContent = state.earnedIds.has(val.id) ? "★" : "";
+      headCheck.textContent = previewMode || state.earnedIds.has(val.id) ? "★" : "";
       head.appendChild(headTitle);
       head.appendChild(headCheck);
 
@@ -2135,10 +2277,10 @@
       dom.certPromisesGrid.appendChild(card);
     });
 
-    // 모은 배지 5개
+    // 모은 배지 5개 (예시보기에서는 5개 모두 컬러로 미리 보여 줌)
     dom.certBadgesRow.innerHTML = "";
     DATA.values.forEach((val) => {
-      const earned = state.earnedIds.has(val.id);
+      const earned = previewMode || state.earnedIds.has(val.id);
       const mini = document.createElement("div");
       mini.className = "cert-badge-mini" + (earned ? "" : " locked");
       if (earned) {
@@ -2207,6 +2349,7 @@
     const canvas = dom.signCanvas;
 
     canvas.addEventListener("pointerdown", (e) => {
+      if (isCertPreview) return;
       e.preventDefault();
       if (canvas.width === 0) resizeSignatureCanvas(false);
       canvas.setPointerCapture(e.pointerId);
@@ -2242,13 +2385,19 @@
     canvas.addEventListener("pointerleave", endStroke);
 
     dom.btnClearSign.addEventListener("click", () => {
+      if (isCertPreview) return;
       playClick();
       clearSignature();
     });
 
     window.addEventListener("resize", () => {
       if (state.currentScreen === "certificate") {
-        resizeSignatureCanvas(true);
+        if (isCertPreview) {
+          resizeSignatureCanvas(false);
+          drawSampleSignature();
+        } else {
+          resizeSignatureCanvas(true);
+        }
       }
     });
   }
@@ -3642,15 +3791,26 @@
     dom.btnStepNext.addEventListener("click", handleStepNext);
     dom.btnModalNext.addEventListener("click", closeBadgePopupAndAdvance);
 
+    if (dom.btnOpenCertPreview) {
+      dom.btnOpenCertPreview.addEventListener("click", () => {
+        playClick();
+        enterCertPreview();
+      });
+    }
+
     dom.btnCertHome.addEventListener("click", () => {
       playClick();
       renderStartScreen();
       showScreen("start");
     });
 
-    dom.btnDownloadPng.addEventListener("click", downloadCertificatePng);
+    dom.btnDownloadPng.addEventListener("click", () => {
+      if (isCertPreview) return;
+      downloadCertificatePng();
+    });
 
     dom.certNameInput.addEventListener("input", () => {
+      if (isCertPreview) return;
       dom.certFeedback.textContent = "";
       dom.certFeedback.classList.remove("is-error");
     });

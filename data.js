@@ -59,6 +59,11 @@ window.APP_DATA = {
     namePlaceholder: "이름을 입력하세요",
     signLabel: "서명 (손가락·펜·마우스)",
     downloadFileName: "서울여자고등학교_학교생활규칙_다짐서.png",
+    previewButtonText: "인증서 예시보기",
+    previewWindowTitle: "certificate.exe — 합격 다짐서 (예시)",
+    previewSampleName: "예시 학생",
+    previewNotice:
+      "예시 화면입니다. 다섯 가치를 모두 마친 뒤 내 이름과 서명으로 다짐서를 만들 수 있어요.",
   },
 
   // 배지 획득 팝업 문구

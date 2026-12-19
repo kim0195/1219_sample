@@ -776,6 +776,15 @@ body.is-start .app-bg-layer {
   filter: brightness(0.95);
 }
 
+.start-cert-btn {
+  background: var(--pastel-mint);
+}
+
+.start-cert-btn:hover:not(:disabled) {
+  background: var(--pastel-mint);
+  filter: brightness(0.95);
+}
+
 .privacy-note {
   margin: 0;
   font-size: clamp(10px, 0.86vw, 11.5px);
@@ -2320,6 +2329,15 @@ body.is-start .app-bg-layer {
   display: block;
   touch-action: none;
   cursor: crosshair;
+}
+
+#screen-certificate.is-preview #signature-canvas {
+  cursor: default;
+}
+
+#screen-certificate.is-preview .cert-name-input {
+  background: #f4f5f8;
+  color: var(--slot-gray-text);
 }
 
 .sign-placeholder {
